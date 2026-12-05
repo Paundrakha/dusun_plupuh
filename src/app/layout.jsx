@@ -1,6 +1,6 @@
 import { Poppins } from "next/font/google";
 import MainLayout from "@/components/MainLayout";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, og } from "@/lib/site";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -19,6 +19,7 @@ export const metadata = {
   description:
     "Website informasi Padukuhan Plupuh, Kalurahan Wukirsari, Kapanewon Cangkringan, Kabupaten Sleman. Temukan profil, potensi wilayah, kegiatan masyarakat, dan wisata Jagad Bambu.",
   icons: { icon: "/favicon.svg" },
+  openGraph: og("/"),
 };
 
 export const viewport = {

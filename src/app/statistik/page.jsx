@@ -1,7 +1,10 @@
 import KependudukanDashboard from "@/components/statistik/KependudukanDashboard";
+import { og } from "@/lib/site";
 
 export const metadata = {
   title: "Statistik Kependudukan",
+  alternates: { canonical: "/statistik" },
+  openGraph: og("/statistik"),
   description:
     "Statistik kependudukan Padukuhan Plupuh: jumlah penduduk, kepala keluarga, jenis kelamin, kelompok umur, pendidikan, pekerjaan, agama, dan status perkawinan.",
 };

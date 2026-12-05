@@ -1,14 +1,3 @@
-// =========================================================
-// DATA KEPENDUDUKAN PADUKUHAN PLUPUH
-//
-// Sumber: "Rekapitulasi Data Kependudukan Padukuhan Plupuh",
-// Kalurahan Wukirsari, per tanggal 2 September 2025
-// (file Rekapitulasi_Data_Kependudukan_Plupuh.xlsx).
-//
-// Setiap baris ditulis sebagai row(label, laki-laki, perempuan)
-// agar mudah dicocokkan dengan spreadsheet.
-// =========================================================
-
 export const meta = {
   periode: "per 2 September 2025",
   sumber: "Rekapitulasi Data Kependudukan Kalurahan Wukirsari",
