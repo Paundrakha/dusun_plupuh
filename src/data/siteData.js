@@ -67,7 +67,7 @@ export const siteInfo = {
   ttWisata: "https://tiktok.com/@wisata_konservasi_bambu_plupuh",
   igPuspa: "https://instagram.com/remaja_puspataruna",
   ttPuspa: "https://tiktok.com/@remaja.puspataruna",
-  websiteWisata: "", 
+  websiteWisata: "https://jagadbambu.padukuhanplupuh.web.id", 
 };
 
 
@@ -83,6 +83,15 @@ export const sosialMediaData = [
   },
   {
     id: "karang-taruna",
+    nama: "Karang Taruna Plupuh",
+    desc: "Kegiatan pemuda dan pemudi Padukuhan Plupuh.",
+    akun: [
+      { platform: "Instagram", handle: "@remaja_puspataruna", url: siteInfo.igPuspa }, 
+      { platform: "TikTok", handle: "@remaja.puspataruna", url: siteInfo.ttPuspa }, 
+    ],
+  },
+    {
+    id: "dusun-plupuh ",
     nama: "Karang Taruna Plupuh",
     desc: "Kegiatan pemuda dan pemudi Padukuhan Plupuh.",
     akun: [

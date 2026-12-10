@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import useCounter from "@/hooks/useCounter";
 import { statistikData } from "@/data/siteData";
+import { useKependudukan } from "@/hooks/useContent";
 
 function StatCard({ item, index }) {
   const { ref, value } = useCounter(item.value);
@@ -28,6 +29,10 @@ function StatCard({ item, index }) {
 }
 
 export default function Statistik() {
+  const { ringkasan } = useKependudukan();
+  // jumlah warga mengikuti data kependudukan terbaru; kartu lain tetap dari data bawaan
+  const items = statistikData.map((it) => (it.id === "warga" ? { ...it, value: ringkasan.jumlahPenduduk } : it));
+
   return (
     <section className="relative py-24 bg-mountain-gradient overflow-hidden">
       <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_20%_20%,white,transparent_35%)]" />
@@ -40,7 +45,7 @@ export default function Statistik() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
-          {statistikData.map((item, i) => (
+          {items.map((item, i) => (
             <StatCard key={item.id} item={item} index={i} />
           ))}
         </div>

@@ -1,25 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FaUsers, FaHome, FaMale, FaFemale, FaInfoCircle } from "react-icons/fa";
+import { FaUsers, FaHome, FaMale, FaFemale } from "react-icons/fa";
 import useCounter from "@/hooks/useCounter";
 import HorizontalBars from "@/components/charts/HorizontalBars";
 import DonutChart from "@/components/charts/DonutChart";
 import PopulationPyramid, { COLOR_LAKI, COLOR_PEREMPUAN } from "@/components/charts/PopulationPyramid";
 import { formatAngka, formatPersen } from "@/lib/format";
-import {
-  meta,
-  ringkasan,
-  kelompokUmur,
-  pendidikan,
-  pekerjaan,
-  agama,
-  statusPerkawinan,
-  cekKonsistensi,
-  totalKategori,
-} from "@/data/kependudukan";
-
-const { jumlahPenduduk, jumlahKK, jumlahLaki, jumlahPerempuan } = ringkasan;
+import { useKependudukan } from "@/hooks/useContent";
 
 function SummaryCard({ icon: Icon, label, value, note, accent, index }) {
   const { ref, value: counted } = useCounter(value);
@@ -65,30 +53,15 @@ function Panel({ title, subtitle, children, className = "" }) {
 }
 
 export default function KependudukanDashboard() {
-  const masalah = process.env.NODE_ENV !== "production" ? cekKonsistensi() : [];
+  // Data bawaan dulu; diganti data dari Firestore (hasil input admin) setelah termuat
+  const { meta, ringkasan, kelompokUmur, pendidikan, pekerjaan, agama, statusPerkawinan, totalKategori, selisih } =
+    useKependudukan();
+  const { jumlahPenduduk, jumlahKK, jumlahLaki, jumlahPerempuan } = ringkasan;
+  const adaSelisih = Object.values(selisih).some((v) => v !== 0);
+  const lebar = (bagian) => (jumlahPenduduk > 0 ? (bagian / jumlahPenduduk) * 100 : 0);
 
   return (
     <div className="container-app py-14 md:py-20 space-y-8">
-      {!meta.dataResmi && (
-        <div className="flex gap-3 rounded-2xl border border-harvest-200 bg-harvest-50 p-4 text-sm text-harvest-800">
-          <FaInfoCircle className="mt-0.5 shrink-0" />
-          <p>
-            Angka pada halaman ini masih <strong>data contoh</strong> dan belum bersumber dari data resmi padukuhan.
-          </p>
-        </div>
-      )}
-
-      {masalah.length > 0 && (
-        <div className="rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
-          <p className="font-semibold mb-1">Data kependudukan tidak konsisten (hanya tampil di mode development):</p>
-          <ul className="list-disc pl-5">
-            {masalah.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       {/* Ringkasan */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         <SummaryCard index={0} icon={FaUsers} label="Jumlah Penduduk" value={jumlahPenduduk} note="jiwa" accent="#1a6a66" />
@@ -132,7 +105,7 @@ export default function KependudukanDashboard() {
             className="h-full flex items-center justify-start pl-4 text-xs font-semibold text-white"
             style={{ backgroundColor: COLOR_LAKI }}
             initial={{ width: 0 }}
-            whileInView={{ width: `${(jumlahLaki / jumlahPenduduk) * 100}%` }}
+            whileInView={{ width: `${lebar(jumlahLaki)}%` }}
             viewport={{ once: true }}
             transition={{ duration: 0.9, ease: "easeOut" }}
           >
@@ -142,7 +115,7 @@ export default function KependudukanDashboard() {
             className="h-full flex items-center justify-end pr-4 text-xs font-semibold text-white"
             style={{ backgroundColor: COLOR_PEREMPUAN }}
             initial={{ width: 0 }}
-            whileInView={{ width: `${(jumlahPerempuan / jumlahPenduduk) * 100}%` }}
+            whileInView={{ width: `${lebar(jumlahPerempuan)}%` }}
             viewport={{ once: true }}
             transition={{ duration: 0.9, ease: "easeOut" }}
           >
@@ -184,8 +157,9 @@ export default function KependudukanDashboard() {
       </div>
 
       <p className="text-center text-xs text-ink-400">
-        {meta.sumber}, {meta.periode}. Persentase dihitung dari jumlah data pada tiap kategori; selisih kecil antar
-        kategori berasal dari data sumber.
+        {meta.sumber}, {meta.periode}.
+        {adaSelisih &&
+          " Persentase dihitung dari jumlah data pada tiap kategori; selisih kecil antar kategori berasal dari data sumber."}
       </p>
     </div>
   );

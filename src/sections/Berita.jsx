@@ -1,15 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import SafeImage from "@/components/SafeImage";
 import SectionTitle from "@/components/SectionTitle";
-import { beritaData } from "@/data/siteData";
-
-const kategoriList = ["Semua", ...new Set(beritaData.map((b) => b.kategori))];
+import { useBerita } from "@/hooks/useContent";
 
 export default function Berita() {
   const [activeKategori, setActiveKategori] = useState("Semua");
+  const beritaData = useBerita(); // berita dari admin (Firestore) + berita bawaan
+  const kategoriList = useMemo(() => ["Semua", ...new Set(beritaData.map((b) => b.kategori))], [beritaData]);
 
   const filtered =
     activeKategori === "Semua"

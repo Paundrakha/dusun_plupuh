@@ -4,12 +4,13 @@ import { motion } from "framer-motion";
 import { FaMapMarkerAlt, FaMountain, FaHome, FaCompass } from "react-icons/fa";
 import SectionTitle from "@/components/SectionTitle";
 import { profilData } from "@/data/siteData";
+import { useKependudukan } from "@/hooks/useContent";
 
-const infoCards = [
+const buatInfoCards = (jumlahWarga) => [
   { icon: FaMapMarkerAlt, label: "Letak Geografis", value: profilData.geografis.letak },
   { icon: FaMountain, label: "Kawasan", value: profilData.geografis.ketinggian },
   { icon: FaCompass, label: "Luas Wilayah", value: profilData.geografis.luasWilayah },
-  { icon: FaHome, label: "Jumlah Warga", value: `${profilData.demografi.jumlahWarga} Warga` },
+  { icon: FaHome, label: "Jumlah Warga", value: `${jumlahWarga} Warga` },
 ];
 
 function SubHeading({ children }) {
@@ -22,6 +23,9 @@ function SubHeading({ children }) {
 }
 
 export default function Profil() {
+  const { ringkasan } = useKependudukan();
+  const infoCards = buatInfoCards(ringkasan.jumlahPenduduk);
+
   return (
     <section id="profil" className="relative py-24 md:py-32 bg-white overflow-hidden transition-colors duration-300">
       <div className="container-app">

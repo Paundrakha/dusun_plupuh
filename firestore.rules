@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// Tempel isi file ini di Firebase Console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin = akun yang punya dokumen admins/{UID}. Dokumen ini hanya bisa dibuat lewat Console.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Galeri: thumbnail + keterangan (dibaca publik)
+    match /galeri/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['kategori', 'caption', 'thumb', 'dibuat'])
+        && request.resource.data.kategori is string && request.resource.data.kategori.size() <= 40
+        && request.resource.data.caption is string && request.resource.data.caption.size() <= 100
+        && request.resource.data.thumb is string && request.resource.data.thumb.size() <= 150000
+        && request.resource.data.dibuat is number;
+      allow delete: if isAdmin();
+    }
+
+    // Foto resolusi penuh (dimuat hanya saat foto dibuka)
+    match /galeri_foto/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['full'])
+        && request.resource.data.full is string && request.resource.data.full.size() <= 800000;
+      allow delete: if isAdmin();
+    }
+
+    match /berita/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['kategori', 'judul', 'tanggalIso', 'ringkasan', 'foto', 'dibuat'])
+        && request.resource.data.kategori is string && request.resource.data.kategori.size() <= 40
+        && request.resource.data.judul is string && request.resource.data.judul.size() <= 150
+        && request.resource.data.tanggalIso is string && request.resource.data.tanggalIso.size() == 10
+        && request.resource.data.ringkasan is string && request.resource.data.ringkasan.size() <= 500
+        && request.resource.data.foto is string && request.resource.data.foto.size() <= 400000
+        && request.resource.data.dibuat is number;
+      allow delete: if isAdmin();
+    }
+
+    // Statistik kependudukan: satu dokumen "kependudukan"
+    match /statistik/{docId} {
+      allow read: if true;
+      allow write: if isAdmin() && docId == 'kependudukan';
+    }
+
+    // Selain itu ditolak
+  }
+}

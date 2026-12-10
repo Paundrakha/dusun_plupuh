@@ -1,13 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HiX, HiChevronLeft, HiChevronRight } from "react-icons/hi";
 import SafeImage from "@/components/SafeImage";
 import SectionTitle from "@/components/SectionTitle";
-import { galeriData } from "@/data/siteData";
-
-const kategoriList = ["Semua", ...new Set(galeriData.map((g) => g.kategori))];
+import { useGaleri } from "@/hooks/useContent";
+import { ambilFotoGaleri } from "@/lib/content";
 
 const JUMLAH_BARIS = 3;
 const MIN_ITEM_PER_BARIS = 8;
@@ -55,9 +54,26 @@ function MarqueeRow({ items, reverse, onSelect }) {
 export default function Galeri() {
   const [activeKategori, setActiveKategori] = useState("Semua");
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [fotoPenuh, setFotoPenuh] = useState({}); // docId -> foto resolusi penuh
+
+  const galeriData = useGaleri(); // foto dari admin (Firestore) + foto bawaan
+  const kategoriList = useMemo(() => ["Semua", ...new Set(galeriData.map((g) => g.kategori))], [galeriData]);
 
   const filtered =
     activeKategori === "Semua" ? galeriData : galeriData.filter((g) => g.kategori === activeKategori);
+
+  // Foto dari admin disimpan sebagai thumbnail di daftar; versi penuh dimuat saat dibuka
+  const aktif = lightboxIndex !== null ? filtered[lightboxIndex] : null;
+  useEffect(() => {
+    if (!aktif?.remote || fotoPenuh[aktif.docId]) return;
+    let batal = false;
+    ambilFotoGaleri(aktif.docId)
+      .then((full) => full && !batal && setFotoPenuh((prev) => ({ ...prev, [aktif.docId]: full })))
+      .catch(() => {});
+    return () => {
+      batal = true;
+    };
+  }, [aktif, fotoPenuh]);
 
   // bagi foto ke beberapa baris secara bergiliran; simpan indeks aslinya untuk lightbox
   const jumlahBaris = Math.min(JUMLAH_BARIS, filtered.length);
@@ -104,7 +120,7 @@ export default function Galeri() {
       </div>
 
       <AnimatePresence>
-        {lightboxIndex !== null && (
+        {aktif && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -134,8 +150,8 @@ export default function Galeri() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               onClick={(e) => e.stopPropagation()}
-              src={filtered[lightboxIndex].src}
-              alt={filtered[lightboxIndex].caption}
+              src={(aktif.remote && fotoPenuh[aktif.docId]) || aktif.src}
+              alt={aktif.caption}
               className="max-h-[80vh] max-w-[90vw] rounded-xl object-contain"
             />
             <button
