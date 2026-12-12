@@ -72,24 +72,6 @@ export default function Profil() {
                 ))}
               </ol>
             </div>
-
-            <div className="grid grid-cols-2 gap-4 pt-2">
-              {infoCards.map((card, i) => (
-                <motion.div
-                  key={card.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.08 }}
-                  whileHover={{ y: -4 }}
-                  className="bg-tosca-50 rounded-2xl p-5 shadow-card"
-                >
-                  <card.icon className="text-tosca-600 text-xl mb-3" />
-                  <p className="text-xs text-ink-400 mb-1">{card.label}</p>
-                  <p className="text-sm font-semibold text-ink-900">{card.value}</p>
-                </motion.div>
-              ))}
-            </div>
           </motion.div>
 
           <motion.div
@@ -97,6 +79,7 @@ export default function Profil() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
+            className="lg:sticky lg:top-28"
           >
             <SubHeading>Perjalanan Padukuhan</SubHeading>
             <div className="relative mt-8 pl-8 border-l-2 border-tosca-200 space-y-10">
@@ -127,6 +110,24 @@ export default function Profil() {
               </p>
             </div>
           </motion.div>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-14">
+          {infoCards.map((card, i) => (
+            <motion.div
+              key={card.label}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.08 }}
+              whileHover={{ y: -4 }}
+              className="bg-tosca-50 rounded-2xl p-5 shadow-card"
+            >
+              <card.icon className="text-tosca-600 text-xl mb-3" />
+              <p className="text-xs text-ink-400 mb-1">{card.label}</p>
+              <p className="text-sm font-semibold text-ink-900">{card.value}</p>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>
